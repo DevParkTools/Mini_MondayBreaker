@@ -35,7 +35,7 @@ function auTick(){
   AU.step++;AU.nt+=sd;
  }
 }
-function sfx(n){if(VIB[n]&&navigator.vibrate&&OPT.sfx)try{navigator.vibrate(VIB[n])}catch(e){}
+function sfx(n){if(VIB[n]&&navigator.vibrate&&OPT.vib)try{navigator.vibrate(VIB[n])}catch(e){}
 
  const c=AU.c;if(!c||c.state!=='running'||!OPT.sfx)return;
  const t=c.currentTime,d=AU.sg;

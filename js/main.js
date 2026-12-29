@@ -22,7 +22,6 @@ const ACH=[
 const itIc=k=>{const t=IT[k].k;return t==='weapon'?'sword':t==='armor'?'shield':t==='acc'?'ring':t==='key'?'key':'drop'};
 let saveFlash=0;
 let stickDir=null,stickT=0,stickPid=null;
-const buf2=document.createElement('canvas'),g2=buf2.getContext('2d');
 addEventListener('keydown',e=>{
  auInit();const k=e.code;
  if(k==='ShiftLeft'||k==='ShiftRight')held.run=true;

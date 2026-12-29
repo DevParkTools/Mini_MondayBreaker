@@ -31,7 +31,7 @@ function openRoot(b){
  B.ui=root;
 }
 function goTitle(){fade(()=>{mode='title';G=null;script=null;dlg=null;menu=null;shop=null;B=null;endCard=null;refreshSlots();tgo('main');bgm('title')},null)}
-function titleMain(){return[{t:'시작하기',go:()=>{sfx('ok');refreshSlots();tm.sc=clamp(curSlot,0,SLOTS-1);tgo('slots')}},{t:'온라인 대전',go:()=>{sfx('ok');Match.open()}},{t:'설정',go:()=>{sfx('ok');tm.oc=0;tgo('opt')}},...(DPRotate.can?[{t:'화면 회전',go:()=>{sfx('ok');DPRotate.toggle()}}]:[])]}
+function titleMain(){return[{t:'시작하기',go:()=>{sfx('ok');refreshSlots();tm.sc=clamp(curSlot,0,SLOTS-1);tgo('slots')}},{t:'온라인 대전',go:()=>{sfx('ok');Match.open()}},{t:'설정',go:()=>{sfx('ok');DPSettings.open()}},...(DPRotate.can?[{t:'화면 회전',go:()=>{sfx('ok');DPRotate.toggle()}}]:[])]}
 function titleList(){
  if(tm.s==='main')return titleMain();
  if(tm.s==='act')return slotActions(tm.sc);
@@ -40,11 +40,6 @@ function titleList(){
 }
 function titleUpd(acts){
  for(const a of acts){
-  if(tm.s==='opt'){
-   if(a==='cancel'){sfx('cancel');tgo('main')}
-   else{const n=optItems().length;if(a==='up'||a==='down'){tm.oc=(tm.oc+(a==='up'?n-1:1))%n;sfx('sel')}else if(optChange(tm.oc,a)){sfx('cancel');tgo('main')}}
-   continue;
-  }
   if(tm.s==='slots'){
    if(a==='up'||a==='down'){tm.sc=(tm.sc+(a==='up'?SLOTS-1:1))%SLOTS;sfx('sel')}
    else if(a==='cancel'){sfx('cancel');tgo('main')}
@@ -85,11 +80,6 @@ function menuUpd(acts){
   case'dex':{const n=Object.keys(ED).length;nav(u,a,n);break}
   case'status':cyc(u,a,'ci',G.party.length);break;
   case'quest':{const L=QUESTS.filter(q=>q.st(G.flags)>0);if(L.length)nav(u,a,L.length);break}
-  case'opt':{
-   const n=optItems().length;
-   if(a==='up'||a==='down')nav(u,a,n);
-   else if(optChange(u.cur,a)){mpop();break}
-   break}
   case'ach':nav(u,a,ACH.length);break;
   case'slots':{
    nav(u,a,SLOTS);
@@ -164,8 +154,6 @@ function drawMenu(){
   if(!L.length)tx('진행 중인 퀘스트가 없다.',W/2,60,{a:'center'});
   else{slist(L.map(q=>({t:q.t,r:q.st(G.flags)===2?'완료':'진행',c:q.st(G.flags)===2?'#819190':'#fff'})),12,24,W-32,clamp(u.cur,0,L.length-1),6,{tap:i=>{u.cur=i}});
    const q=L[clamp(u.cur,0,L.length-1)];box(8,H-62,W-16,54);wrapText(q.d(G.flags),W-36,8).forEach((l,i)=>tx(l,14,H-56+i*11,{s:8,c:'#cfe3ff'}))}
- }else if(u.k==='opt'){
-  drawOpt(u.cur,i=>{u.cur=i;aq.push('ok')});
  }else if(u.k==='slots'){
   drawSlotsUI(u.cur,u.mode==='save'?'저장할 슬롯 선택':'불러올 슬롯 선택',i=>{u.cur=i;aq.push('ok')});
  }else if(u.k==='ach'){
@@ -273,7 +261,7 @@ function drawTitleUI(){
    ico(['play','sword','gear'][k],bx+12,by+bh/2-5,10,k?'#173b3a':'#fff');
    tx(it.t,bx+bw/2+6,by+bh/2-6,{s:11,a:'center',c:k?'#173b3a':'#fff',sh:!k});
    R(bx,by,bw,bh,()=>{tm.cur=k;it.go()});regs[regs.length-1].o=1});
-  }else if(s==='opt')drawOpt(tm.oc,i=>{tm.oc=i;aq.push('ok')});
+  }
  else{
   drawSlotsUI(tm.sc,'슬롯 선택  (X: 뒤로)',i=>{if(tm.s==='slots')pickSlot(i)});
   if(s==='act')drawPopup(titleList(),tm.cur,'슬롯 '+(tm.sc+1),i=>{tm.cur=i;aq.push('ok')});

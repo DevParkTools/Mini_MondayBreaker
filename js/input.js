@@ -21,8 +21,10 @@ function btInput(a){
   return;
  }
  const n=u.items.length;
- if(a==='up'){u.cur=(u.cur+n-1)%n;sfx('sel')}
- else if(a==='down'){u.cur=(u.cur+1)%n;sfx('sel')}
+ const gd=portrait&&n>4&&u.items.every(i=>i.r==null),st=gd?2:1;
+ if(a==='up'){u.cur=gd&&u.cur<2?u.cur:(u.cur+n-st)%n;sfx('sel')}
+ else if(a==='down'){u.cur=gd?Math.min(n-1,u.cur+2):(u.cur+1)%n;sfx('sel')}
+ else if(gd&&(a==='left'||a==='right')){u.cur=clamp(u.cur+(a==='left'?-1:1),0,n-1);sfx('sel')}
  else if(a==='ok'){const it=u.items[u.cur];if(it.dis)sfx('buzz');else{sfx('ok');it.go()}}
  else if(a==='cancel'){
   if(u.k==='root'){if(B.ready.length>1){sfx('cancel');B.ready.push(B.ready.shift());B.ui=null}}

@@ -46,7 +46,7 @@ function person(q,d,f,o){
  if(o.beard&&d!==1)r(5,6,6,2,o.beard);
 }
 function getPerson(k,d,f){const key=k+d+f;const c=PC[key]||(PC[key]=mkc(16,16,q=>person(q,d,f,STY[k])));
- if(PH&&!c._hi){const r=HI.stys.indexOf(k);if(r>=0)c._hi=mkc(64,64,q=>q.drawImage(PH,(d*3+f)*64,r*64,64,64,0,0,64,64))}
+ if(PH&&!c._hi){const r=HI.stys.indexOf(k);if(r>=0)c._hi=mkc(128,128,q=>q.drawImage(PH,(d*3+f)*128,r*128,128,128,0,0,128,128))}
  return c}
 function makeBG(name,w,h){return mkc(w,h,q=>{
  const hz=Math.floor(h*(w>h?.56:.42));
@@ -228,6 +228,15 @@ function slist(items,x,y,w,cur,rows,o){
  }
  if(items.length>rows){const th=rows*rh,bh=Math.max(10,th*rows/items.length),by=y+(th-bh)*(st/(items.length-rows));ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(x+w+4,y,2,th);ctx.fillStyle='rgba(170,195,255,.85)';ctx.fillRect(x+w+4,by,2,bh);scrollable=true}
  if(st>0)tx('▲',x+w-6,y-9,{s:6});if(st+rows<items.length)tx('▼',x+w-6,y+rows*rh,{s:6});
+}
+function sgrid(items,x,y,w,cur,h,tap){
+ const n=Math.ceil(items.length/2),rh=h/n,cw=w/2;
+ items.forEach((it,i)=>{
+  const xx=x+(i%2)*cw,yy=y+(i>>1)*rh,on=i===cur;
+  ctx.fillStyle=on?'rgba(149,236,230,.45)':'rgba(255,255,255,.07)';rr(xx+1.5,yy+1,cw-3,rh-2,3);ctx.fill();
+  tx(it.t,xx+cw/2,yy+rh/2-4.5,{s:8,a:'center',c:it.dis?'#819190':on?'#ffd54f':'#fff'});
+  R(xx,yy,cw,rh,()=>tap(i));
+ });
 }
 function banner(s){bnr={s,t:2.4}}
 function bannerB(s){banner(s)}
@@ -526,6 +535,7 @@ function rootGo(k){
  else if(k==='save')mpush({k:'slots',mode:'save',cur:curSlot});
  else if(k==='load'){if(hasSave())mpush({k:'slots',mode:'load',cur:curSlot});else sfx('buzz')}
  else if(k==='title')mpush({k:'confirm',cur:1,msg:'타이틀로 돌아갈까요? (저장하지 않은 진행은 사라집니다)',fn:goTitle});
+ else if(k==='opt'){sfx('ok');DPSettings.open()}
  else mpush({k,cur:0,ci:0,slot:0,mode:0});
 }
 function memRow(id,x,y,w){
@@ -553,34 +563,6 @@ function miniUpd(dt,acts){
    }else{m.ph='play';m.tg=Math.random()*TAU;m.sp=2.4+m.round*.45}
   }
  }else if(m.t>.5&&acts.includes('ok')){sfx('ok');const cb=m.cb;mini=null;cb()}
-}
-function optItems(){return[
- {t:'전투 방식',r:OPT.atb?'대기':'액티브'},
- {t:'전투 속도',r:['×1','×1.5','×2'][OPT.bs]},
- {t:'난이도',r:['쉬움','보통','어려움'][OPT.diff]},
- {t:'마스터 볼륨',r:OPT.vol+' / 10'},
- {t:'음악 볼륨',r:OPT.bgv+' / 10'},
- {t:'효과음 볼륨',r:OPT.sgv+' / 10'},
- {t:'글자 크기',r:FS_N[OPT.fs]},
- {t:'터치 컨트롤',r:PAD_N[OPT.pad]},
- {t:'자동 달리기',r:OPT.run?'ON':'OFF'},
- {t:'화면 회전',r:DPRotate.can?DPRotate.on?'ON':'OFF':'모바일 전용'},
- {t:'돌아가기'}]}
-function optChange(i,a){
- if(a!=='left'&&a!=='right'&&a!=='ok')return false;
- const d=a==='left'?-1:1,cy=(v,n)=>(v+(a==='left'?n-1:1))%n,vl=v=>a==='ok'?(v>=10?0:v+1):clamp(v+d,0,10);
- if(i===0)OPT.atb=1-OPT.atb;
- else if(i===1)OPT.bs=cy(OPT.bs,3);
- else if(i===2)OPT.diff=cy(OPT.diff,3);
- else if(i===3)OPT.vol=vl(OPT.vol);
- else if(i===4)OPT.bgv=vl(OPT.bgv);
- else if(i===5)OPT.sgv=vl(OPT.sgv);
- else if(i===6)OPT.fs=cy(OPT.fs,2);
- else if(i===7)OPT.pad=cy(OPT.pad,3);
- else if(i===8)OPT.run=1-OPT.run;
- else if(i===9)DPRotate.toggle();
- else if(i===10)return a==='ok';
- saveOpt();applyOpt();sfx('sel');return false;
 }
 function applyOpt(){TF=OPT.fs?1.18:1;auVol();document.getElementById('bR').classList.toggle('on',!!OPT.run);syncPad()}
 function checkAch(){

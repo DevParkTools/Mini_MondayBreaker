@@ -153,8 +153,9 @@ function drawBattleUI(){
   }else{
    const mb=L.mb;box(mb.x,mb.y,mb.w,mb.h);
    let y=mb.y+4;if(!portrait){tx(u.who.name,mb.x+8,y,{c:'#ffd54f',s:7});y+=11}
-   const rows=portrait?5:7;
-   slist(u.items.map(i=>({t:i.t,r:i.r,dis:i.dis})),mb.x+8,y,mb.w-18,u.cur,rows,{tap:i=>{u.cur=i;if(u.items[i].dis)sfx('buzz');else{sfx('ok');u.items[i].go()}}});
+   const grid=portrait&&u.items.length>4&&u.items.every(i=>i.r==null),rows=portrait?(u.items.length>4?4:u.items.length||1):7,tap=i=>{u.cur=i;if(u.items[i].dis)sfx('buzz');else{sfx('ok');u.items[i].go()}};
+   if(grid)sgrid(u.items,mb.x+4,mb.y+3,mb.w-8,u.cur,mb.h-6,tap);
+   else slist(u.items.map(i=>({t:i.t,r:i.r,dis:i.dis})),mb.x+8,y,mb.w-18,u.cur,rows,{rh:portrait?12.6:11,tap});
   }
  }
  if(B.state==='win'&&B.res&&B.wt>.9){
@@ -200,11 +201,6 @@ function drawMini(){
  else if(m.ph==='play')tx('A / 터치로 바늘을 멈추세요',W/2,H-16,{a:'center',s:7,c:'#adf1ec'});
  if(m.ph==='end'){box(W/2-80,H/2-26,160,52);tx('총점 '+m.rw.s+' / 15',W/2,H/2-20,{a:'center',s:10,c:'#ffd54f'});tx(m.rw.t,W/2,H/2-4,{a:'center',s:7});if(m.t>.5)tx('▼',W/2+68,H/2+10,{s:7,c:'#ffd54f'})}
 }
-function drawOpt(cur,tap){
- fullBox('설정');
- slist(optItems(),12,28,W-32,cur,portrait?14:8,{rh:portrait?17:15,s:9,tap});
- tx(OPT_HINT[cur]||'',12,H-16,{s:7,c:'#d6f8f6'});
-}
 function goalText(){const f=G.flags;if(!f.elder)return'이장 오르딘을 만나자';const q=QUESTS.find(x=>x.st(f)===1);return q?q.t:'자유롭게 탐험하자'}
 function drawUI(){
  if(mode==='title'){
@@ -239,8 +235,7 @@ function render(){
  else if(mode==='battle'&&B)drawBattleScene();
  else{g.fillStyle=mode==='gameover'?'#120406':mode==='ad'?'#142625':'#000';g.fillRect(0,0,W,H)}
  scrollable=false;
- g2.imageSmoothingEnabled=false;g2.drawImage(buf,0,0,buf2.width,buf2.height);
- ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(buf2,0,0,W*S,H*S);
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(buf,0,0,W*S,H*S);
  ctx.setTransform(S,0,0,S,OX*S,OY*S);ctx.imageSmoothingEnabled=true;
  const w0=W,h0=H;W=UW;H=UH;try{drawUI()}finally{W=w0;H=h0}
  if(snapReq>0&&--snapReq===0)snapGo();
@@ -250,10 +245,10 @@ function resize(){
  portrait=vh>vw;UW=portrait?180:320;UH=portrait?320:180;
  let sx=0,sy=0,sw=vw,sh=vh;
  if(touch){if(portrait)sh=vh-150;else{sx=132;sw=vw-264}}
- const sc=Math.max(.5,Math.min(sw/UW,sh/UH)),dpr=Math.min(window.devicePixelRatio||1,3);
+ const sc=Math.max(.5,Math.min(sw/UW,sh/UH)),dpr=DPQuality.ratio;
  SC=sc;W=FW=Math.ceil(vw/sc);H=FH=Math.ceil(vh/sc);
  OX=Math.round((sx+(sw-UW*sc)/2)/sc);OY=Math.round((sy+(sh-UH*sc)/2)/sc);
  cv.style.width=vw+'px';cv.style.height=vh+'px';cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
- S=sc*dpr;K=clamp(Math.ceil(S),1,4);buf.width=W*K;buf.height=H*K;g.imageSmoothingEnabled=false;
- buf2.width=W*K;buf2.height=H*K;BGC_clear();
+ S=sc*dpr;K=clamp(Math.ceil(S-.25),1,6);buf.width=W*K;buf.height=H*K;g.imageSmoothingEnabled=false;
+ BGC_clear();
 }
