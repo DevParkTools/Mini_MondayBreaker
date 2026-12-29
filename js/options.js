@@ -9,6 +9,7 @@ rows:[
 optRange('전체 소리','vol'),
 optRange('배경음','bgv'),
 optRange('효과음','sgv'),
+DPFX.row,
 optChoice('screen','글자 크기','fs',[[0,'보통'],[1,'크게']]),
 optChoice('control','조이스틱과 버튼','pad',[[0,'자동'],[1,'항상 표시'],[2,'숨김']]),
 optSwitch('control','자동 달리기','run'),

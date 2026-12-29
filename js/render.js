@@ -47,7 +47,23 @@ function drawPrompt(m){
  rect(g,bx-1,by-1,11,11,'#1f3534');rect(g,bx,by,9,9,'#fff');rect(g,bx+4,by+2,1,3,'#c9453b');rect(g,bx+4,by+6,1,1,'#c9453b');
 }
 function drawDust(){for(let i=dust.length-1;i>=0;i--){const d=dust[i],a=tt-d.b;if(a>.45){dust.splice(i,1);continue}g.globalAlpha=.55*(1-a/.45);const s=1+Math.floor(a*5);rect(g,Math.round(d.x+d.vx*a-camX),Math.round(d.y+d.vy*a-camY),s,s,'#efe6cc')}g.globalAlpha=1}
+const WALLS={W:1,H:1,h:1,D:1,R:1,r:1},lunR=new DPFX.Ribbon(12);
+let watF=null;
+function mapAO(m){
+ if(m._ao)return m._ao;
+ const s=(x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h&&WALLS[m.t[y][x]],a=[];
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)a.push(s(x,y)?0:DPFX.aoMask(s,x,y));
+ Object.defineProperty(m,'_ao',{value:a,enumerable:false,configurable:true});
+ return a;
+}
+function cloudShade(){
+ g.imageSmoothingEnabled=true;g.globalAlpha=.2;
+ for(let i=0;i<3;i++){const w=190+i*46,h=w*.55,p=W+w*2,q=H+h*2;g.drawImage(DPFX.cloud(i,'#0b1a2c','#0b1a2c'),(((i*197+tt*7-camX)%p)+p)%p-w,(((i*131+tt*2-camY)%q)+q)%q-h,w,h)}
+ g.globalAlpha=1;g.imageSmoothingEnabled=false;
+}
 function drawField(){
+ const fxOn=DPFX.on;
+ if(fxOn&&!watF)watF=DPFX.flow(['#2a62b8','#3a7bd5','#6aa8ee','#d4efff'],64,12,3);
  const m=mapOf();
  const px=P.x*16+(P.mv?(P.tx-P.x)*16*P.mt:0),py=P.y*16+(P.mv?(P.ty-P.y)*16*P.mt:0),mw=m.w*16,mh=m.h*16;
  camX=mw<=W?-Math.floor((W-mw)/2):clamp(Math.round(px+8-W/2),0,mw-W);
@@ -56,8 +72,10 @@ function drawField(){
  const x0=Math.max(0,Math.floor(camX/16)),x1=Math.min(m.w-1,Math.floor((camX+W)/16)),y0=Math.max(0,Math.floor(camY/16)),y1=Math.min(m.h-1,Math.floor((camY+H)/16));
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
   const ch=m.t[y][x],e=TILE[ch];if(!e)continue;
+  if(fxOn&&ch==='~'){g.drawImage(watF[((tt*6)|0)%12],(x&3)*16,(y&3)*16,16,16,x*16-camX,y*16-camY,16,16);continue}
   const im=e.anim?e.a[Math.floor(tt*2.5)%e.a.length]:e.a[(x*3+y*7)%e.a.length];
   g.drawImage(im,x*16-camX,y*16-camY);
+  if(fxOn){const q=mapAO(m)[y*m.w+x];if(q)g.drawImage(DPFX.ao(q),x*16-camX,y*16-camY,16,16)}
  }
  if(P.mv&&tt-dustT>(OPT.run?.07:.12)){dustT=tt;dust.push({x:px+6+Math.random()*4,y:py+13,b:tt,vx:(Math.random()-.5)*10,vy:-4-Math.random()*5})}
  const ents=[];
@@ -78,6 +96,7 @@ function drawField(){
  if(m.id==='solla'||m.id==='world_now'){
   const ph=(G.time%300)/300;let a=0,c='15,25,90';
   if(ph>.5&&ph<.6){a=(ph-.5)*1.6;c='255,120,40'}else if(ph>=.6&&ph<.68)a=(ph-.6)/.08*.3;else if(ph>=.68&&ph<.9)a=.3;else if(ph>=.9)a=.3*(1-(ph-.9)*10);
+  if(fxOn)cloudShade();
   if(a>0){g.fillStyle='rgba('+c+','+a.toFixed(3)+')';g.fillRect(0,0,W,H);if(a>=.12)fireflies(0)}
  }
  if(m.id==='hub')fireflies(1);
@@ -119,11 +138,13 @@ function drawBattleScene(){
   const p=bpos(pl),l=lunge(pl),img=getPerson(CH[pl.id].sty,portrait?1:2,0);
   const x=Math.round(p.x-16+l.x+intro*60+(pl.fl>0?(Math.random()-.5)*3:0)),y=Math.round(p.y-16+l.y-(B.state==='win'&&!pl.dead?Math.abs(Math.sin(tt*7+pl.pi*1.3))*7:0));
   g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x+16,y+30,9,2.4,0,0,6.2832);g.fill();
+  if(l.x||l.y){lunR.push(x+16,y+16,120);lunR.draw(g,0,0,16,'#bfe8ff',.4)}
   if(pl.dead){g.globalAlpha=.45;g.drawImage(img,x,y+8,32,32);g.globalAlpha=1}
   else{g.drawImage(pl.fl>0&&Math.floor(pl.fl*30)%2?whiteOf(img):img,x,y,32,32);if(pl.rdy&&!B.act&&Math.floor(tt*4)%2)rect(g,x+13,y-6,6,3,'#ffd54f')}
  }
- if(B.act){const a=B.act,fx=fxName(a);if(fx){const p=(a.t-(a.ap-.1))/.6;(a.sk&&a.sk.guard?aliveP():a.targets).forEach(t=>{const q=bpos(t);fxDraw(fx,q.x,q.y,p)})}}
+ if(B.act){const a=B.act,fx=fxName(a);if(fx){const p=(a.t-(a.ap-.1))/.6;(a.sk&&a.sk.guard?aliveP():a.targets).forEach(t=>{const q=bpos(t);fxDraw(fx,q.x,q.y,p);if(p>0&&p<.7&&fx!=='heal'&&fx!=='buff'&&fx!=='dark')DPFX.flare(g,q.x,q.y,34,W/2-OX,H/2-OY,(1-p/.7)*.6,fx==='ice'||fx==='time'?'#bff4ff':'#ffe0a0')})}}else lunR.fade()
  g.restore();
+ DPFX.rise(shk,.28,.9);DPFX.radial(g,buf);
  if(B.conf)for(const c of B.conf){const a=tt-c.t0;if(a<0)continue;const y=-8+a*c.v;if(y>H)continue;rect(g,Math.round(c.x+Math.sin(a*3+c.p)*8),Math.round(y),2,3,c.c)}
  vignette();
 }
