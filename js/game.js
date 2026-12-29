@@ -564,6 +564,7 @@ function optItems(){return[
  {t:'글자 크기',r:FS_N[OPT.fs]},
  {t:'터치 컨트롤',r:PAD_N[OPT.pad]},
  {t:'자동 달리기',r:OPT.run?'ON':'OFF'},
+ {t:'화면 회전',r:DPRotate.can?DPRotate.on?'ON':'OFF':'모바일 전용'},
  {t:'돌아가기'}]}
 function optChange(i,a){
  if(a!=='left'&&a!=='right'&&a!=='ok')return false;
@@ -577,7 +578,8 @@ function optChange(i,a){
  else if(i===6)OPT.fs=cy(OPT.fs,2);
  else if(i===7)OPT.pad=cy(OPT.pad,3);
  else if(i===8)OPT.run=1-OPT.run;
- else if(i===9)return a==='ok';
+ else if(i===9)DPRotate.toggle();
+ else if(i===10)return a==='ok';
  saveOpt();applyOpt();sfx('sel');return false;
 }
 function applyOpt(){TF=OPT.fs?1.18:1;auVol();document.getElementById('bR').classList.toggle('on',!!OPT.run);syncPad()}

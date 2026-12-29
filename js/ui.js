@@ -31,7 +31,7 @@ function openRoot(b){
  B.ui=root;
 }
 function goTitle(){fade(()=>{mode='title';G=null;script=null;dlg=null;menu=null;shop=null;B=null;endCard=null;refreshSlots();tgo('main');bgm('title')},null)}
-function titleMain(){return[{t:'시작하기',go:()=>{sfx('ok');refreshSlots();tm.sc=clamp(curSlot,0,SLOTS-1);tgo('slots')}},{t:'온라인 대전',go:()=>{sfx('ok');Match.open()}},{t:'설정',go:()=>{sfx('ok');tm.oc=0;tgo('opt')}}]}
+function titleMain(){return[{t:'시작하기',go:()=>{sfx('ok');refreshSlots();tm.sc=clamp(curSlot,0,SLOTS-1);tgo('slots')}},{t:'온라인 대전',go:()=>{sfx('ok');Match.open()}},{t:'설정',go:()=>{sfx('ok');tm.oc=0;tgo('opt')}},...(DPRotate.can?[{t:'화면 회전',go:()=>{sfx('ok');DPRotate.toggle()}}]:[])]}
 function titleList(){
  if(tm.s==='main')return titleMain();
  if(tm.s==='act')return slotActions(tm.sc);

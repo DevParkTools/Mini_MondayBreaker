@@ -137,6 +137,6 @@ const ROAST=['회의가 30분 연장되었습니다','1번 안건부터 다시 �
 const GOI={'쪽지 보고 부활':'play','저장 데이터 불러오기':'folder','패배 회의록 저장':'heart','타이틀로':'home'};
 const ADL=['잠깐, 안건이 하나 남았습니다','끝까지 들으면 부활합니다','※ 닫기 버튼이 움직입니다. 잡아 보세요','마지막으로 하나만 더요','지금 부활하면 다음 회의도 참석할 수 있습니다'];
 const CAPS=['500년째 회의 중','회의를 끝내러 과거로 가는 중','1번 안건은 아직 인사말이다','회의록에 남을 활약','회의록이 48,000장이다','오늘 안에 끝날 것 같지 않다'];
-const FS_N=['보통','크게'],PAD_N=['자동','항상 표시','숨김'],OPT_HINT=['액티브: 메뉴 선택 중에도 게이지가 찬다 / 대기: 선택 중 정지','전투 게이지와 연출 속도','적에게 받는 피해량이 달라진다','전체 소리 크기','음악 크기','효과음 크기','크게: 모든 글자가 18% 커진다','모바일 조이스틱·버튼 표시 방식','Shift 키 없이 항상 달린다',''];
+const FS_N=['보통','크게'],PAD_N=['자동','항상 표시','숨김'],OPT_HINT=['액티브: 메뉴 선택 중에도 게이지가 찬다 / 대기: 선택 중 정지','전투 게이지와 연출 속도','적에게 받는 피해량이 달라진다','전체 소리 크기','음악 크기','효과음 크기','크게: 모든 글자가 18% 커진다','모바일 조이스틱·버튼 표시 방식','Shift 키 없이 항상 달린다','휴대폰 자동회전 없이 가로와 세로를 바꾼다',''];
 const ROOT_IC={items:'bag',skills:'star',equip:'sword',status:'person',quest:'scroll',dex:'book',ach:'trophy',opt:'gear',save:'disk',load:'folder',title:'home',snap:'heart',close:'x'};
 const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
