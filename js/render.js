@@ -111,7 +111,7 @@ function fxDraw(n,x,y,p){
  case'whirl':for(let a=0;a<24;a++){const an=a*.2618+p*4,rr=6+p*18;r(x+Math.cos(an)*rr,y+Math.sin(an)*rr*.7,2,2,'#fff')}break;
  case'fire':for(let i=0;i<12;i++){const s=Math.max(1,4-Math.floor(p*3)),yy=y+10-p*26-i*1.2;r(x+Math.sin(i*2.1+p*5)*8,yy,s,s,i%2?'#ff8a1e':'#ffd23a')}break;
  case'ice':for(let i=0;i<6;i++){const xx=x+(i-2.5)*5,yy=y-24+p*28-(i%2)*6;r(xx,yy,3,5,'#bff4ff');r(xx+1,yy-2,1,2,'#fff')}break;
- case'bolt':{let xx=x,yy=y-40;const rg=mulberry(Math.floor(p*9)+3);while(yy<y){const nx=x+(rg()-.5)*12;line(g,xx,yy,nx,yy+8,'#fff36a');xx=nx;yy+=8}if(p<.3){g.fillStyle='rgba(255,255,200,.35)';g.fillRect(0,0,W,H)}break}
+ case'bolt':{let xx=x,yy=y-40;const rg=mulberry(Math.floor(p*9)+3);while(yy<y){const nx=x+(rg()-.5)*12;line(g,xx,yy,nx,yy+8,'#fff36a');xx=nx;yy+=8}if(p<.3){g.fillStyle='rgba(255,255,200,.12)';g.fillRect(0,0,W,H)}break}
  case'heal':for(let i=0;i<5;i++){const xx=x-10+i*5,yy=y+8-p*22-(i%2)*5;r(xx,yy,1,3,'#6aff8a');r(xx-1,yy+1,3,1,'#6aff8a')}break;
  case'impact':for(let a=0;a<8;a++){const an=a*.785,l=p*16;line(g,x,y,x+Math.cos(an)*l,y+Math.sin(an)*l,a%2?'#fff':'#ffd23a')}break;
  case'flame':disc(g,x,y,Math.floor(4+p*14),p<.5?'#ff8a1e':'#ffd23a');disc(g,x,y,Math.floor(2+p*7),'#fff2a0');break;
@@ -122,7 +122,7 @@ function fxDraw(n,x,y,p){
 }
 function drawBattleScene(){
  g.drawImage(getBG(B.bg),0,0);
- g.save();g.translate(OX+(shk>0?Math.round((Math.random()-.5)*shk*14):0),OY+(shk>0?Math.round((Math.random()-.5)*shk*10):0));
+ g.save();g.translate(OX+(shk>0?Math.round((Math.random()-.5)*shk*5):0),OY+(shk>0?Math.round((Math.random()-.5)*shk*4):0));
  const intro=B.state==='intro'?Math.max(0,1-B.t/.7):0;
  for(const e of B.en){
   if(e.dead&&e.fade<=0)continue;
