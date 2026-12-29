@@ -31,7 +31,7 @@ function openRoot(b){
  B.ui=root;
 }
 function goTitle(){fade(()=>{mode='title';G=null;script=null;dlg=null;menu=null;shop=null;B=null;endCard=null;refreshSlots();tgo('main');bgm('title')},null)}
-function titleMain(){return[{t:'시작하기',go:()=>{sfx('ok');refreshSlots();tm.sc=clamp(curSlot,0,SLOTS-1);tgo('slots')}},{t:'설정',go:()=>{sfx('ok');tm.oc=0;tgo('opt')}}]}
+function titleMain(){return[{t:'시작하기',go:()=>{sfx('ok');refreshSlots();tm.sc=clamp(curSlot,0,SLOTS-1);tgo('slots')}},{t:'온라인 대전',go:()=>{sfx('ok');Match.open()}},{t:'설정',go:()=>{sfx('ok');tm.oc=0;tgo('opt')}}]}
 function titleList(){
  if(tm.s==='main')return titleMain();
  if(tm.s==='act')return slotActions(tm.sc);
@@ -270,7 +270,7 @@ function drawTitleUI(){
    const gr=ctx.createLinearGradient(0,by,0,by+bh);if(!k){gr.addColorStop(0,'#ff935f');gr.addColorStop(1,'#f0602a')}else{gr.addColorStop(0,'#fff7dc');gr.addColorStop(1,'#e8dcb4')}
    ctx.fillStyle=gr;rr(bx-pu,by-pu,bw+pu*2,bh+pu*2,bh/2);ctx.fill();ctx.restore();
    ctx.strokeStyle='#1d1630';ctx.lineWidth=2;rr(bx-pu+.5,by-pu+.5,bw+pu*2-1,bh+pu*2-1,bh/2);ctx.stroke();
-   ico(k?'gear':'play',bx+12,by+bh/2-5,10,k?'#173b3a':'#fff');
+   ico(['play','sword','gear'][k],bx+12,by+bh/2-5,10,k?'#173b3a':'#fff');
    tx(it.t,bx+bw/2+6,by+bh/2-6,{s:11,a:'center',c:k?'#173b3a':'#fff',sh:!k});
    R(bx,by,bw,bh,()=>{tm.cur=k;it.go()});regs[regs.length-1].o=1});
   }else if(s==='opt')drawOpt(tm.oc,i=>{tm.oc=i;aq.push('ok')});
